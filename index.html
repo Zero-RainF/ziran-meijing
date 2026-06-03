@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>探索自然之美</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== Reset & Base ===== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Noto Serif SC', 'Georgia', serif;
+  background: #1A2F26;
+  color: #F5F0E8;
+  overflow-x: hidden;
+  line-height: 1.7;
+}
+
+/* ===== Scrollbar ===== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #1A2F26; }
+::-webkit-scrollbar-thumb { background: #5A7D6A; border-radius: 3px; }
+
+/* ===== Navigation ===== */
+nav {
+  position: fixed; top: 0; left: 0; width: 100%;
+  padding: 24px 60px;
+  display: flex; justify-content: space-between; align-items: center;
+  z-index: 100;
+  transition: background 0.4s, padding 0.4s, backdrop-filter 0.4s;
+}
+nav.scrolled {
+  background: rgba(26, 47, 38, 0.85);
+  backdrop-filter: blur(12px);
+  padding: 16px 60px;
+  border-bottom: 1px solid rgba(232, 184, 122, 0.15);
+}
+.logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px; font-style: italic;
+  color: #E8B87A;
+  letter-spacing: 2px;
+}
+.nav-links { display: flex; gap: 40px; list-style: none; }
+.nav-links a {
+  color: rgba(245, 240, 232, 0.75);
+  text-decoration: none;
+  font-size: 15px;
+  position: relative;
+  transition: color 0.3s;
+  letter-spacing: 1px;
+}
+.nav-links a::after {
+  content: ''; position: absolute; left: 0; bottom: -4px;
+  width: 0; height: 1px;
+  background: #E8B87A;
+  transition: width 0.3s;
+}
+.nav-links a:hover { color: #E8B87A; }
+.nav-links a:hover::after { width: 100%; }
+
+/* ===== Hero ===== */
+.hero {
+  position: relative;
+  height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  text-align: center;
+  overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(135deg, rgba(26, 47, 38, 0.65) 0%, rgba(26, 47, 38, 0.30) 50%, rgba(26, 47, 38, 0.70) 100%),
+    url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1920&q=85') center/cover no-repeat;
+  transform: scale(1.1);
+  transition: transform 0.1s linear;
+  will-change: transform;
+}
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 800px;
+  padding: 0 24px;
+}
+.hero-content h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(48px, 8vw, 96px);
+  font-weight: 700;
+  letter-spacing: 6px;
+  margin-bottom: 16px;
+  animation: fadeUp 1.2s ease forwards;
+}
+.hero-content h1 span { color: #E8B87A; }
+.hero-content .subtitle {
+  font-size: clamp(16px, 2vw, 22px);
+  font-weight: 400;
+  color: rgba(245, 240, 232, 0.8);
+  letter-spacing: 4px;
+  margin-bottom: 40px;
+  animation: fadeUp 1.2s ease 0.2s forwards;
+  opacity: 0;
+}
+.hero-content .btn {
+  display: inline-block;
+  padding: 14px 48px;
+  border: 1px solid #E8B87A;
+  color: #E8B87A;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 16px;
+  letter-spacing: 3px;
+  text-decoration: none;
+  transition: all 0.4s;
+  animation: fadeUp 1.2s ease 0.4s forwards;
+  opacity: 0;
+  cursor: pointer;
+  background: transparent;
+}
+.hero-content .btn:hover {
+  background: #E8B87A;
+  color: #1A2F26;
+}
+.scroll-indicator {
+  position: absolute; bottom: 40px; left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  animation: bounceDown 2s infinite;
+  cursor: pointer;
+}
+.scroll-indicator span {
+  display: block;
+  width: 20px; height: 20px;
+  border-right: 2px solid rgba(245,240,232,0.5);
+  border-bottom: 2px solid rgba(245,240,232,0.5);
+  transform: rotate(45deg);
+}
+
+/* ===== Sections ===== */
+section { padding: 120px 60px; }
+.section-title {
+  text-align: center;
+  margin-bottom: 64px;
+}
+.section-title h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(32px, 4vw, 48px);
+  letter-spacing: 4px;
+  margin-bottom: 12px;
+}
+.section-title p {
+  color: rgba(245, 240, 232, 0.6);
+  font-size: 15px;
+  letter-spacing: 2px;
+}
+
+/* ===== Cards ===== */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 32px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.card {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  transform: translateY(60px);
+  opacity: 0;
+  transition: transform 0.6s ease, opacity 0.6s ease, box-shadow 0.4s;
+}
+.card.visible {
+  transform: translateY(0);
+  opacity: 1;
+}
+.card:hover {
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+.card-image {
+  width: 100%; height: 400px;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s ease;
+}
+.card:hover .card-image { transform: scale(1.05); }
+.card-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(0deg, rgba(26,47,38,0.85) 0%, transparent 50%);
+  pointer-events: none;
+}
+.card-content {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 40px 32px 32px;
+  pointer-events: none;
+}
+.card-content h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+  color: #E8B87A;
+}
+.card-content p {
+  font-size: 14px;
+  color: rgba(245, 240, 232, 0.7);
+  letter-spacing: 1px;
+}
+.card:nth-child(1) { transition-delay: 0s; }
+.card:nth-child(2) { transition-delay: 0.15s; }
+.card:nth-child(3) { transition-delay: 0.3s; }
+
+/* ===== Quote Section ===== */
+.quote-section {
+  text-align: center;
+  padding: 120px 60px;
+  position: relative;
+  background:
+    linear-gradient(135deg, rgba(26,47,38,0.8), rgba(26,47,38,0.9)),
+    url('https://images.unsplash.com/photo-1504198453319-5ce911bafcde?w=1920&q=75') center/cover fixed;
+  background-attachment: fixed;
+}
+.quote-section blockquote {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(24px, 3vw, 40px);
+  font-style: italic;
+  color: #F5F0E8;
+  max-width: 700px;
+  margin: 0 auto 24px;
+  letter-spacing: 1px;
+}
+.quote-section cite {
+  color: #E8B87A;
+  font-style: normal;
+  font-size: 16px;
+  letter-spacing: 2px;
+}
+
+/* ===== Footer ===== */
+footer {
+  text-align: center;
+  padding: 48px 60px;
+  border-top: 1px solid rgba(232, 184, 122, 0.1);
+  color: rgba(245, 240, 232, 0.4);
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+/* ===== Mouse Glow ===== */
+#glow {
+  position: fixed;
+  width: 400px; height: 400px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  background: radial-gradient(circle, rgba(232,184,122,0.06) 0%, transparent 70%);
+  transform: translate(-50%, -50%);
+  transition: opacity 0.3s;
+  will-change: left, top;
+}
+
+/* ===== Animations ===== */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes bounceDown {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(8px); }
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  nav { padding: 20px 24px; }
+  nav.scrolled { padding: 14px 24px; }
+  .nav-links { gap: 24px; }
+  .nav-links a { font-size: 13px; }
+  section { padding: 80px 24px; }
+  .quote-section { padding: 80px 24px; }
+  .card-image { height: 280px; }
+  footer { padding: 32px 24px; }
+}
+@media (max-width: 480px) {
+  .nav-links li:not(:first-child) { display: none; }
+  .hero-content .btn { padding: 12px 32px; font-size: 14px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav id="navbar">
+  <div class="logo">Nature</div>
+  <ul class="nav-links">
+    <li><a href="#hero">首页</a></li>
+    <li><a href="#explore">探索</a></li>
+    <li><a href="#quote">哲思</a></li>
+    <li><a href="#footer">联系</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="hero">
+  <div class="hero-bg" id="parallaxBg"></div>
+  <div class="hero-content">
+    <h1>探索<span>自然</span>之美</h1>
+    <p class="subtitle">日落跌入海，晚风拂过山，一切刚好</p>
+    <a href="#explore" class="btn">开始探索</a>
+  </div>
+  <div class="scroll-indicator" onclick="document.getElementById('explore').scrollIntoView()">
+    <span></span>
+  </div>
+</section>
+
+<!-- Explore -->
+<section id="explore">
+  <div class="section-title">
+    <h2>风景漫步</h2>
+    <p>—— 山川湖海，天地大美 ——</p>
+  </div>
+  <div class="cards">
+    <!-- Card 1: Mountain -->
+    <div class="card">
+      <img class="card-image"
+           src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80"
+           alt="山川"
+           loading="lazy">
+      <div class="card-overlay"></div>
+      <div class="card-content">
+        <h3>山川</h3>
+        <p>巍峨山巅，云海翻涌，感受大地的呼吸</p>
+      </div>
+    </div>
+    <!-- Card 2: Ocean -->
+    <div class="card">
+      <img class="card-image"
+           src="https://images.unsplash.com/photo-1505118380757-91f5f5632de0?w=800&q=80"
+           alt="海洋"
+           loading="lazy">
+      <div class="card-overlay"></div>
+      <div class="card-content">
+        <h3>海洋</h3>
+        <p>潮起潮落，落日熔金，聆听永恒的涛声</p>
+      </div>
+    </div>
+    <!-- Card 3: Forest -->
+    <div class="card">
+      <img class="card-image"
+           src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800&q=80"
+           alt="森林"
+           loading="lazy">
+      <div class="card-overlay"></div>
+      <div class="card-content">
+        <h3>森林</h3>
+        <p>绿意葱茏，光影斑驳，漫步自然的秘境</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Quote -->
+<section class="quote-section" id="quote">
+  <blockquote>
+    "大地不言语，却诉说着一切。<br>
+     走进山川湖海，便是走进自己。"
+  </blockquote>
+  <cite>—— 自然札记</cite>
+</section>
+
+<!-- Footer -->
+<footer id="footer">
+  <p>&copy; 2026 探索自然之美 &nbsp;·&nbsp; 用心感受每一程风景</p>
+</footer>
+
+<!-- Mouse Glow -->
+<div id="glow"></div>
+
+<script>
+// ===== Parallax Background =====
+const parallaxBg = document.getElementById('parallaxBg');
+window.addEventListener('scroll', () => {
+  const scrollY = window.scrollY;
+  const hero = document.getElementById('hero');
+  const heroH = hero.offsetHeight;
+  if (scrollY <= heroH) {
+    const translate = scrollY * 0.35;
+    parallaxBg.style.transform = `translateY(${translate}px) scale(1.1)`;
+  }
+});
+
+// ===== Navbar scroll effect =====
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 80);
+});
+
+// ===== Scroll Reveal for Cards =====
+const cards = document.querySelectorAll('.card');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.2 });
+cards.forEach(card => observer.observe(card));
+
+// ===== Mouse Glow =====
+const glow = document.getElementById('glow');
+let glowVisible = false;
+document.addEventListener('mousemove', (e) => {
+  glow.style.left = e.clientX + 'px';
+  glow.style.top = e.clientY + 'px';
+  if (!glowVisible) {
+    glow.style.opacity = '1';
+    glowVisible = true;
+  }
+});
+document.addEventListener('mouseleave', () => {
+  glow.style.opacity = '0';
+  glowVisible = false;
+});
+
+// ===== Smooth reveal on page load for any visible cards =====
+window.addEventListener('load', () => {
+  cards.forEach(card => {
+    const rect = card.getBoundingClientRect();
+    if (rect.top < window.innerHeight) {
+      card.classList.add('visible');
+      observer.unobserve(card);
+    }
+  });
+});
+</script>
+
+</body>
+</html>
